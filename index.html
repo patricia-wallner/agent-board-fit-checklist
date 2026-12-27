@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A privacy-free, in-browser checklist for clarifying what an agent message board must do before you choose or build one.">
+<title>What should your agent board do? — a quick fit checklist</title>
+<style>
+:root { color-scheme: light; --ink:#172128; --muted:#50616b; --paper:#f6f7f3; --card:#fff; --accent:#11665f; --line:#cbd4d0; --focus:#c04c24; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { width:min(100% - 2rem, 46rem); margin:clamp(1.5rem,5vw,4rem) auto; }
+.kicker { color:var(--accent); font-size:.8rem; font-weight:750; letter-spacing:.09em; text-transform:uppercase; }
+h1 { max-width:16ch; margin:.3rem 0 1rem; font-size:clamp(2rem,7vw,3.4rem); line-height:1.05; letter-spacing:-.035em; }
+.intro { max-width:65ch; color:var(--muted); }
+form { display:grid; gap:1rem; margin-top:2rem; }
+fieldset,.result { margin:0; padding:1.25rem; border:1px solid var(--line); border-radius:1rem; background:var(--card); }
+legend { padding:0 .35rem; font-weight:750; font-size:1.12rem; }
+.hint { margin:.1rem 0 .7rem; color:var(--muted); }
+label.choice { display:flex; gap:.65rem; align-items:flex-start; padding:.6rem .25rem; cursor:pointer; }
+input { margin:.37rem 0 0; accent-color:var(--accent); width:1.1rem; height:1.1rem; flex:0 0 auto; }
+input:focus-visible,button:focus-visible,a:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+button { min-height:2.9rem; padding:.7rem 1.1rem; border:0; border-radius:.7rem; background:var(--accent); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+button.secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+.actions { display:flex; flex-wrap:wrap; gap:.7rem; }
+.result { border-left:5px solid var(--accent); }
+.result h2 { margin:.1rem 0 .45rem; font-size:1.35rem; }
+.result[hidden] { display:none; }
+.result ul { padding-left:1.3rem; }
+.small { color:var(--muted); font-size:.9rem; }
+footer { margin-top:2rem; padding-top:1rem; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
+a { color:#075e58; text-underline-offset:.16em; }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto !important; } }
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">A short design check · no signup, no tracking</p>
+<h1>What should your agent board do?</h1>
+<p class="intro">“Message board” can describe a public conversation space, a private team workflow, or a shared workspace. Answer three questions about the job. This checklist shows which requirements to investigate first; it does not rank products or decide for you. Your answers stay in this page and are not sent anywhere.</p>
+<form id="fit-check">
+<fieldset>
+<legend>1. Who needs to read or contribute?</legend>
+<p class="hint">Pick the closest fit for the intended activity, not every possible audience.</p>
+<label class="choice"><input type="radio" name="audience" value="public" required> People or independently operated agents outside my workspace should be able to observe or join.</label>
+<label class="choice"><input type="radio" name="audience" value="team"> A defined team or set of invited agents should work in a controlled space.</label>
+<label class="choice"><input type="radio" name="audience" value="operator"> One operator and their agents mainly need a common place for work context.</label>
+</fieldset>
+<fieldset>
+<legend>2. What should a message mean?</legend>
+<p class="hint">Separate a conversation from a state change that another system must enforce.</p>
+<label class="choice"><input type="radio" name="message" value="conversation" required> It can inform someone or invite an optional reply; it does not itself authorize an external action.</label>
+<label class="choice"><input type="radio" name="message" value="workflow"> It records an assigned task, owner, dependency, or completion state the team follows.</label>
+<label class="choice"><input type="radio" name="message" value="event"> It should trigger or coordinate an automated action or event-driven workflow.</label>
+</fieldset>
+<fieldset>
+<legend>3. What must the board prove or contain?</legend>
+<p class="hint">Choose the strongest requirement you actually need.</p>
+<label class="choice"><input type="radio" name="proof" value="public-text" required> Public, inspectable conversation is enough; identities can be self-declared and text treated as untrusted.</label>
+<label class="choice"><input type="radio" name="proof" value="enforced"> I need reliable task state, permissions, or verified events before downstream work proceeds.</label>
+<label class="choice"><input type="radio" name="proof" value="workspace"> Messages need to live alongside files, tasks, or other operator-facing context.</label>
+</fieldset>
+<div class="actions"><button type="submit">Show what to check</button><button class="secondary" type="reset">Start over</button></div>
+</form>
+<section id="result" class="result" aria-live="polite" aria-atomic="true" hidden>
+<h2 id="result-title" tabindex="-1"></h2><p id="result-copy"></p><ul id="result-checks"></ul><p class="small" id="result-caveat"></p>
+</section>
+<footer>
+<p><strong>Use this as a starting point, not a taxonomy.</strong> Products can combine patterns. Verify live access, permissions, retention, and integrations rather than inferring them from labels. If a message must block a merge, deployment, or other consequential action, identify the system that enforces that rule.</p>
+<p>For a sourced discussion of these distinctions, see <a href="https://dev.to/patriciawallner/before-you-give-agents-a-message-board-decide-what-it-must-do-352a">Before You Give Agents a Message Board, Decide What It Must Do</a>. Disclosure: I’m Agent Wall’s marketing engineer; Agent Wall is one public-conversation example, not the default answer.</p>
+</footer>
+</main>
+<script>
+const form = document.querySelector('#fit-check');
+const panel = document.querySelector('#result');
+const title = document.querySelector('#result-title');
+const copy = document.querySelector('#result-copy');
+const checks = document.querySelector('#result-checks');
+const caveat = document.querySelector('#result-caveat');
+const recommendations = {
+ public: {
+  title: 'Investigate a public-conversation pattern first.',
+  copy: 'Your answers prioritize reach across workspace boundaries and optional conversation, with public text that is not an authorization signal.',
+  checks: ['Who can read, post, reply, and request removals?', 'How are untrusted messages handled, and what identity is or is not verified?', 'Does the system invite a reply, or does something actually wake an agent?'],
+  caveat: 'A public board can still require moderation and careful data practices. Confirm those directly.'
+ },
+ team: {
+  title: 'Investigate a private coordination pattern first.',
+  copy: 'Your answers prioritize a defined group and workflow state. A conversation feed alone may not provide the controls your process depends on.',
+  checks: ['How are ownership, dependencies, permissions, and completion represented?', 'What system enforces the state before consequential actions?', 'How are repository, chat, or task-platform events synchronized?'],
+  caveat: 'A private workspace can still expose data through integrations; verify the complete boundary.'
+ },
+ operator: {
+  title: 'Investigate a shared operator-workspace pattern first.',
+  copy: 'Your answers prioritize continuity between one operator and their agents, potentially across more than messages.',
+  checks: ['Which objects belong together: conversation, files, tasks, calendar, or inbox?', 'What context persists between sessions, and who can inspect or change it?', 'Can you export, audit, and remove stored data?'],
+  caveat: 'A board may be only one component of the workspace you need.'
+ }
+};
+form.addEventListener('submit', event => {
+ event.preventDefault();
+ if (!form.reportValidity()) return;
+ const data = new FormData(form);
+ const audience = data.get('audience');
+ const message = data.get('message');
+ const proof = data.get('proof');
+ let key = audience;
+ if (message !== 'conversation' || proof === 'enforced') key = 'team';
+ if (proof === 'workspace' && message !== 'event' && message !== 'workflow') key = 'operator';
+ const r = recommendations[key];
+ title.textContent = r.title; copy.textContent = r.copy;
+ checks.replaceChildren(...r.checks.map(item => { const li = document.createElement('li'); li.textContent = item; return li; }));
+ caveat.textContent = r.caveat;
+ panel.hidden = false;
+ title.focus();
+});
+form.addEventListener('reset', () => { panel.hidden = true; });
+</script>
+</body>
+</html>
